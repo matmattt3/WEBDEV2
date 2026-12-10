@@ -13,78 +13,91 @@ import java.util.List;
 @RequestMapping("/books")
 public class BookController {
 
-    private final List<Book> books = new ArrayList<>();
+private final List<Book> books = new ArrayList<>();
+private long nextId = 5;
 
-    public BookController() {
-        books.add(new Book(1L, "The Great Gatsby", "F. Scott Fitzgerald"));
-        books.add(new Book(2L, "1984", "George Orwell"));
-        books.add(new Book(3L, "To Kill a Mockingbird", "Harper Lee"));
-        books.add(new Book(4L, "The Hobbit", "J.R.R. Tolkien"));
-    }
+public BookController() {
+books.add(new Book(1L, "The Great Gatsby", "F. Scott Fitzgerald", 1925));
+books.add(new Book(2L, "1984", "George Orwell", 1949));
+books.add(new Book(3L, "To Kill a Mockingbird", "Harper Lee", 1960));
+books.add(new Book(4L, "The Hobbit", "J.R.R. Tolkien", 1937));
+}
 
-    @GetMapping
-    public String getBooks(
-            @RequestParam(required = false) String author,
-            Model model) {
+@GetMapping
+public String getBooks(@RequestParam(required = false) String author, Model model) {
+List<Book> filteredBooks;
+if (author == null || author.isBlank()) {
+filteredBooks = books;
+} else {
+filteredBooks = books.stream()
+.filter(book -> book.getAuthor().equalsIgnoreCase(author))
+.toList();
+}
+model.addAttribute("books", filteredBooks);
+model.addAttribute("author", author);
+return "books";
+}
 
-        List<Book> filteredBooks;
+@GetMapping("/{id}")
+public String getBook(@PathVariable Long id, Model model) {
+Book book = books.stream()
+.filter(b -> b.getId().equals(id))
+.findFirst()
+.orElse(null);
+if (book == null) {
+return "redirect:/books";
+}
+model.addAttribute("book", book);
+return "book-detail";
+}
 
-        if (author == null || author.isBlank()) {
-            filteredBooks = books;
-        } else {
-            filteredBooks = books.stream()
-                    .filter(book -> book.getAuthor().equalsIgnoreCase(author))
-                    .toList();
-        }
+@GetMapping("/new")
+public String showCreateForm(Model model) {
+model.addAttribute("book", new Book());
+return "book-form";
+}
 
-        model.addAttribute("books", filteredBooks);
+@PostMapping
+public String createBook(@Valid @ModelAttribute("book") Book book, BindingResult result) {
+if (result.hasErrors()) {
+return "book-form";
+}
+book.setId(nextId++);
+books.add(book);
+return "redirect:/books";
+}
 
-        return "books";
-    }
+@GetMapping("/{id}/edit")
+public String showEditForm(@PathVariable Long id, Model model) {
+Book book = books.stream()
+.filter(b -> b.getId().equals(id))
+.findFirst()
+.orElse(null);
+if (book == null) {
+return "redirect:/books";
+}
+model.addAttribute("book", book);
+return "book-form";
+}
 
-    @GetMapping("/{id}")
-    public String getBook(@PathVariable Long id, Model model) {
+@PostMapping("/{id}")
+public String updateBook(@PathVariable Long id, @Valid @ModelAttribute("book") Book updatedBook, BindingResult result) {
+if (result.hasErrors()) {
+return "book-form";
+}
+for (int i = 0; i < books.size(); i++) {
+if (books.get(i).getId().equals(id)) {
+updatedBook.setId(id);
+books.set(i, updatedBook);
+break;
+}
+}
+return "redirect:/books";
+}
 
-        Book book = books.stream()
-                .filter(b -> b.getId().equals(id))
-                .findFirst()
-                .orElse(null);
-
-        if (book == null) {
-            return "redirect:/books";
-        }
-
-        model.addAttribute("book", book);
-
-        return "book-detail";
-    }
-
-    @GetMapping("/new")
-    public String showCreateForm(Model model) {
-
-        model.addAttribute("book", new Book());
-
-        return "book-form";
-    }
-
-    @PostMapping
-public String createBook(
-        @Valid @ModelAttribute Book book,
-        BindingResult result) {
-
-    if (result.hasErrors()) {
-        return "book-form";
-    }
-
-    long newId = books.stream()
-            .mapToLong(Book::getId)
-            .max()
-            .orElse(0) + 1;
-
-    book.setId(newId);
-
-    books.add(book);
-
-    return "redirect:/books";
+@PostMapping("/{id}/delete")
+public String deleteBook(@PathVariable Long id) {
+books.removeIf(b -> b.getId().equals(id));
+return "redirect:/books";
 }
 }

@@ -11,10 +11,10 @@ private final List<Book> books = new ArrayList<>();
 private long nextId = 5L;
 
 public BookRepository() {
-books.add(new Book(1L, "The Great Gatsby", "F. Scott Fitzgerald"));
-books.add(new Book(2L, "1984", "George Orwell"));
-books.add(new Book(3L, "To Kill a Mockingbird", "Harper Lee"));
-books.add(new Book(4L, "The Hobbit", "J.R.R. Tolkien"));
+books.add(new Book(1L, "The Great Gatsby", "F. Scott Fitzgerald", 1925));
+books.add(new Book(2L, "1984", "George Orwell", 1949));
+books.add(new Book(3L, "To Kill a Mockingbird", "Harper Lee", 1960));
+books.add(new Book(4L, "The Hobbit", "J.R.R. Tolkien", 1937));
 }
 
 public List<Book> findAll() {
@@ -43,6 +43,7 @@ Book existing = findById(book.getId());
 if (existing != null) {
 existing.setTitle(book.getTitle());
 existing.setAuthor(book.getAuthor());
+existing.setPublicationYear(book.getPublicationYear());
 }
 }
 return book;
