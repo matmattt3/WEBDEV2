@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Book Detail</title></head>
+<body>
+<h1 th:text="${book.title}"></h1>
+<p><strong>ID:</strong> <span th:text="${book.id}"></span></p>
+<p><strong>Author:</strong> <span th:text="${book.author}"></span></p>
+<p><strong>Year:</strong> <span th:text="${book.publicationYear}"></span></p>
+
+<a th:href="@{/books/{id}/edit(id=${book.id})}">Edit</a>
+<a href="/books">Back to List</a>
+</body>
+</html>

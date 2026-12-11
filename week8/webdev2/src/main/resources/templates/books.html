@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Books</title></head>
+<body>
+<h1>Books</h1>
+
+<form method="get" action="/books">
+<input type="text" name="author" placeholder="Filter by author" th:value="${author}">
+<button type="submit">Search</button>
+<a href="/books">Clear</a>
+</form>
+<br>
+
+<a href="/books/new">Add New Book</a>
+<br><br>
+
+<table border="1">
+<tr><th>ID</th><th>Title</th><th>Author</th><th>Year</th><th>Actions</th></tr>
+<tr th:each="book : ${books}">
+<td th:text="${book.id}"></td>
+<td><a th:href="@{/books/{id}(id=${book.id})}" th:text="${book.title}"></a></td>
+<td th:text="${book.author}"></td>
+<td th:text="${book.publicationYear}"></td>
+<td>
+<a th:href="@{/books/{id}/edit(id=${book.id})}">Edit</a>
+<form th:action="@{/books/{id}/delete(id=${book.id})}" method="post" style="display:inline">
+<button type="submit">Delete</button>
+</form>
+</td>
+</tr>
+</table>
+
+<p th:if="${#lists.isEmpty(books)}">No books found.</p>
+</body>
+</html>
